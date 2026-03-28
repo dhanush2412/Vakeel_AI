@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RAG Assistant — Enterprise Knowledge Base</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24"><path d="M9 3L5 6.99h3V14h2V6.99h3L9 3zm7 14.01V10h-2v7.01h-3L15 21l4-3.99h-3z"/></svg>
+    </div>
+    <span class="nav-title">RAG Assistant</span>
+    <span class="nav-subtitle">/ Enterprise Knowledge Base</span>
+    <div class="nav-right">
+      <div class="health-badge offline" id="health-badge">
+        <div class="health-dot" id="health-dot"></div>
+        <span id="health-text">Checking…</span>
+      </div>
+      <button class="btn-new-chat" id="btn-new-chat">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        New Chat
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main class="main" id="main">
+
+    <!-- Upload zone -->
+    <div class="upload-zone" id="upload-zone">
+      <div class="upload-icon">
+        <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+      </div>
+      <div class="upload-text">
+        <h4>Upload Documents</h4>
+        <p>Drag &amp; drop PDF or PPTX · Max 50 MB · Multiple files supported</p>
+      </div>
+      <button class="btn-browse" id="btn-browse">Browse Files</button>
+      <input type="file" id="file-input" accept=".pdf,.pptx" hidden/>
+    </div>
+
+    <!-- Upload progress (hidden until upload starts) -->
+    <div class="upload-progress" id="upload-progress">
+      <div class="upload-progress-label" id="upload-progress-label">Uploading…</div>
+      <div class="upload-progress-track">
+        <div class="upload-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Upload result chips -->
+    <div class="upload-chips" id="upload-chips"></div>
+
+    <!-- Chat messages -->
+    <div class="chat-area" id="chat-area">
+      <div class="session-label" id="session-label"></div>
+    </div>
+
+  </main>
+
+  <!-- ── INPUT BAR (fixed bottom) ── -->
+  <div class="input-bar-wrap">
+    <div class="input-bar">
+      <input
+        type="text"
+        id="chat-input"
+        placeholder="Ask a question about your documents…"
+        autocomplete="off"
+      />
+      <button class="btn-send" id="btn-send" title="Send (Enter)">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
