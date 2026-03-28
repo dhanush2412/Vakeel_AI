@@ -12,6 +12,8 @@ from datetime import datetime
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 # Import RAG modules (adjust import paths if using separate package)
 import sys
@@ -35,6 +37,13 @@ app = FastAPI(
     title="Local RAG Chatbot",
     description="Retrieval-Augmented Generation system for local document querying",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
 )
 
 # Global state
@@ -241,6 +250,13 @@ def upload_document(file: UploadFile = File(...)):
     except Exception as e:
         logger.error(f"Upload failed: {e}")
         raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
+
+
+# Serve frontend — must come after all API routes
+import os as _os
+_frontend_dir = _os.path.join(_os.path.dirname(__file__), "..", "frontend")
+if _os.path.isdir(_frontend_dir):
+    app.mount("/", StaticFiles(directory=_frontend_dir, html=True), name="frontend")
 
 
 if __name__ == "__main__":
