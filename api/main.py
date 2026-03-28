@@ -253,10 +253,9 @@ def upload_document(file: UploadFile = File(...)):
 
 
 # Serve frontend — must come after all API routes
-import os as _os
-_frontend_dir = _os.path.join(_os.path.dirname(__file__), "..", "frontend")
-if _os.path.isdir(_frontend_dir):
-    app.mount("/", StaticFiles(directory=_frontend_dir, html=True), name="frontend")
+_frontend_dir = Path(__file__).parent.parent / "frontend"
+if _frontend_dir.is_dir():
+    app.mount("/", StaticFiles(directory=str(_frontend_dir), html=True), name="frontend")
 
 
 if __name__ == "__main__":
