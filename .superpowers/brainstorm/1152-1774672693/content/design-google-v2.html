@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RAG Assistant — Design Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Google Sans', 'Roboto', sans-serif;
+    background: #1b1f2a;
+    color: #e8eaed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── NAVBAR ── */
+  .navbar {
+    height: 64px;
+    background: #1b1f2a;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, #4285f4 0%, #1a73e8 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(66,133,244,0.4);
+  }
+  .nav-logo svg { width: 18px; height: 18px; fill: white; }
+  .nav-title { font-size: 16px; font-weight: 600; color: #e8eaed; letter-spacing: 0.2px; }
+  .nav-subtitle { font-size: 12px; color: #9aa0a6; margin-left: 2px; font-weight: 400; }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+  .health-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(52,168,83,0.1);
+    border: 1px solid rgba(52,168,83,0.25);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11.5px; color: #34a853; font-weight: 500;
+  }
+  .health-dot {
+    width: 7px; height: 7px;
+    background: #34a853; border-radius: 50%;
+    animation: pulse-green 2s ease-in-out infinite;
+  }
+  @keyframes pulse-green {
+    0%,100% { box-shadow: 0 0 0 0 rgba(52,168,83,0.4); }
+    50% { box-shadow: 0 0 0 4px rgba(52,168,83,0); }
+  }
+
+  .btn-new-chat {
+    display: flex; align-items: center; gap: 6px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 7px 14px;
+    color: #e8eaed; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-new-chat:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.25); }
+  .btn-new-chat svg { width: 14px; height: 14px; }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 20px 140px;
+    overflow-y: auto;
+  }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-zone {
+    width: 100%; max-width: 700px;
+    background: #24283a;
+    border: 1.5px dashed rgba(66,133,244,0.35);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: all 0.25s;
+    margin-bottom: 28px;
+  }
+  .upload-zone:hover { border-color: #4285f4; background: #272c40; }
+  .upload-icon {
+    width: 42px; height: 42px;
+    background: rgba(66,133,244,0.1);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .upload-icon svg { width: 20px; height: 20px; fill: #4285f4; }
+  .upload-text h4 { font-size: 13.5px; font-weight: 600; color: #e8eaed; }
+  .upload-text p { font-size: 11.5px; color: #9aa0a6; margin-top: 2px; }
+  .btn-browse {
+    margin-left: auto;
+    background: #4285f4;
+    color: white; font-size: 12px; font-weight: 600;
+    border: none; border-radius: 8px;
+    padding: 8px 16px; cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .btn-browse:hover { background: #1a73e8; }
+
+  /* ── CHAT ── */
+  .chat-area { width: 100%; max-width: 700px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* User bubble */
+  .msg-user {
+    display: flex; justify-content: flex-end;
+  }
+  .bubble-user {
+    background: #4285f4;
+    color: white;
+    border-radius: 20px 20px 4px 20px;
+    padding: 12px 18px;
+    max-width: 72%;
+    font-size: 14px; line-height: 1.55;
+    box-shadow: 0 2px 12px rgba(66,133,244,0.3);
+    font-weight: 400;
+  }
+
+  /* AI message */
+  .msg-ai { display: flex; flex-direction: column; gap: 10px; }
+  .msg-ai-row { display: flex; align-items: flex-start; gap: 12px; }
+  .ai-avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #4285f4, #1a73e8);
+    border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(66,133,244,0.3);
+    margin-top: 2px;
+  }
+  .ai-avatar svg { width: 16px; height: 16px; fill: white; }
+
+  .bubble-ai {
+    background: #24283a;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px 20px 20px 20px;
+    padding: 14px 18px;
+    max-width: 85%;
+    font-size: 14px; line-height: 1.65;
+    color: #e8eaed;
+  }
+
+  /* Confidence bar */
+  .confidence-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .conf-label { font-size: 10.5px; color: #9aa0a6; text-transform: uppercase; letter-spacing: 0.8px; white-space: nowrap; }
+  .conf-track { flex: 1; height: 5px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+  .conf-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #34a853, #4caf50); }
+  .conf-value { font-size: 12px; font-weight: 600; color: #34a853; white-space: nowrap; }
+
+  /* Source chips */
+  .sources-row { display: flex; flex-wrap: wrap; gap: 6px; margin-left: 44px; }
+  .source-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(66,133,244,0.08);
+    border: 1px solid rgba(66,133,244,0.2);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 11.5px; color: #9aa0a6;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .source-chip:hover { background: rgba(66,133,244,0.15); border-color: rgba(66,133,244,0.35); color: #e8eaed; }
+  .chip-dot { width: 5px; height: 5px; background: #4285f4; border-radius: 50%; flex-shrink: 0; }
+  .chip-score { color: #4285f4; font-weight: 600; }
+
+  /* Typing indicator */
+  .typing-bubble {
+    background: #24283a;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px 20px 20px 20px;
+    padding: 14px 18px;
+    display: flex; gap: 5px; align-items: center;
+  }
+  .typing-dot {
+    width: 7px; height: 7px;
+    background: #4285f4; border-radius: 50%;
+    animation: bounce 1.3s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* ── INPUT BAR ── */
+  .input-bar-wrap {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, #1b1f2a 75%, transparent);
+    padding: 16px 20px 24px;
+    display: flex; justify-content: center;
+  }
+  .input-bar {
+    width: 100%; max-width: 700px;
+    background: #24283a;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 12px 14px 12px 18px;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 0 0 1px rgba(66,133,244,0.08);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-bar:focus-within {
+    border-color: rgba(66,133,244,0.4);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 0 0 3px rgba(66,133,244,0.1);
+  }
+  .input-bar input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: #e8eaed; font-size: 14px; font-family: 'Google Sans', sans-serif;
+  }
+  .input-bar input::placeholder { color: #5f6368; }
+  .btn-send {
+    width: 36px; height: 36px;
+    background: #4285f4;
+    border: none; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.2s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .btn-send:hover { background: #1a73e8; transform: scale(1.05); }
+  .btn-send svg { width: 16px; height: 16px; fill: white; }
+
+  /* ── DIVIDER LABEL ── */
+  .session-label {
+    font-size: 11px; color: #5f6368;
+    text-align: center; margin: 4px 0 8px;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+  </div>
+  <span class="nav-title">RAG Assistant</span>
+  <span class="nav-subtitle">/ Enterprise Knowledge Base</span>
+  <div class="nav-right">
+    <div class="health-badge">
+      <div class="health-dot"></div>
+      API Online
+    </div>
+    <button class="btn-new-chat">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      New Chat
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- UPLOAD ZONE -->
+  <div class="upload-zone">
+    <div class="upload-icon">
+      <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+    </div>
+    <div class="upload-text">
+      <h4>Upload Documents</h4>
+      <p>Drag & drop PDF or PPTX · Max 50MB · Supports multiple files</p>
+    </div>
+    <button class="btn-browse">Browse Files</button>
+  </div>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area">
+
+    <div class="session-label">Today · 10:32 AM</div>
+
+    <!-- User message -->
+    <div class="msg-user">
+      <div class="bubble-user">What is supervised learning and how does it work?</div>
+    </div>
+
+    <!-- AI message -->
+    <div class="msg-ai">
+      <div class="msg-ai-row">
+        <div class="ai-avatar">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        </div>
+        <div class="bubble-ai">
+          Supervised learning is a machine learning paradigm where a model is trained on a labeled dataset — meaning each input example has a corresponding correct output. The algorithm learns to map inputs to outputs by minimizing prediction errors during training.
+          <br/><br/>
+          Common examples include image classification, spam detection, and price prediction. Popular algorithms include linear regression, decision trees, and neural networks.
+          <div class="confidence-row">
+            <span class="conf-label">Confidence</span>
+            <div class="conf-track"><div class="conf-fill" style="width:84%"></div></div>
+            <span class="conf-value">84%</span>
+          </div>
+        </div>
+      </div>
+      <div class="sources-row">
+        <div class="source-chip">
+          <div class="chip-dot"></div>
+          ML_Fundamentals.txt · p.1
+          <span class="chip-score">0.92</span>
+        </div>
+        <div class="source-chip">
+          <div class="chip-dot"></div>
+          ML_Fundamentals.txt · p.3
+          <span class="chip-score">0.87</span>
+        </div>
+        <div class="source-chip">
+          <div class="chip-dot"></div>
+          ML_Fundamentals.txt · p.5
+          <span class="chip-score">0.81</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- User message 2 -->
+    <div class="msg-user">
+      <div class="bubble-user">What about unsupervised learning?</div>
+    </div>
+
+    <!-- AI typing -->
+    <div class="msg-ai">
+      <div class="msg-ai-row">
+        <div class="ai-avatar">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        </div>
+        <div class="typing-bubble">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end chat-area -->
+</main>
+
+<!-- INPUT BAR -->
+<div class="input-bar-wrap">
+  <div class="input-bar">
+    <input type="text" placeholder="Ask a question about your documents…" />
+    <button class="btn-send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+</body>
+</html>

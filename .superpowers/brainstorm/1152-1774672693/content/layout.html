@@ -1,0 +1,97 @@
+<h2>Which layout works best for the chatbot?</h2>
+<p class="subtitle">All options use Dark Navy + Electric Blue. Pick the structure that fits your workflow.</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="sidebar-chat" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0f1729; padding:10px; height:160px; display:flex; gap:6px;">
+      <!-- Left sidebar -->
+      <div style="width:28%; background:#1a2744; border-radius:6px; padding:8px; display:flex; flex-direction:column; gap:4px;">
+        <div style="height:12px; background:#2563eb; border-radius:3px; width:70%;"></div>
+        <div style="height:8px; background:#1e3a6e; border-radius:3px; width:90%; margin-top:4px;"></div>
+        <div style="height:8px; background:#1e3a6e; border-radius:3px; width:80%;"></div>
+        <div style="height:8px; background:#1e3a6e; border-radius:3px; width:85%;"></div>
+        <div style="margin-top:auto; height:24px; background:#2563eb; border-radius:4px; opacity:0.7;"></div>
+      </div>
+      <!-- Main chat -->
+      <div style="flex:1; background:#0f1729; border-radius:6px; display:flex; flex-direction:column; gap:4px; padding:6px;">
+        <div style="height:30px; background:#1a2744; border-radius:12px; width:60%; align-self:flex-start; display:flex; align-items:center; padding:0 8px;">
+          <div style="height:6px; background:#94a3b8; border-radius:3px; width:80%;"></div>
+        </div>
+        <div style="height:30px; background:#2563eb; border-radius:12px; width:55%; align-self:flex-end;display:flex;align-items:center;padding:0 8px;">
+          <div style="height:6px; background:#bfdbfe; border-radius:3px; width:70%;"></div>
+        </div>
+        <div style="height:30px; background:#1a2744; border-radius:12px; width:70%; align-self:flex-start;display:flex;align-items:center;padding:0 8px;">
+          <div style="height:6px; background:#94a3b8; border-radius:3px; width:85%;"></div>
+        </div>
+        <div style="margin-top:auto; height:20px; background:#1a2744; border-radius:6px; display:flex; align-items:center; padding:0 6px; gap:4px;">
+          <div style="height:6px; background:#334155; border-radius:3px; flex:1;"></div>
+          <div style="width:14px;height:14px;background:#2563eb;border-radius:3px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Sidebar + Chat</h3>
+      <p>Left panel for uploaded docs & history, right panel for chat. Like Slack or VS Code. Best for power users managing multiple documents.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="centered-chat" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0f1729; padding:10px; height:160px; display:flex; flex-direction:column; gap:6px;">
+      <!-- Top nav -->
+      <div style="height:18px; background:#1a2744; border-radius:4px; display:flex; align-items:center; padding:0 8px; gap:6px;">
+        <div style="width:8px;height:8px;background:#2563eb;border-radius:50%;"></div>
+        <div style="height:6px;background:#334155;border-radius:3px;width:60px;"></div>
+        <div style="margin-left:auto;height:10px;width:50px;background:#2563eb;border-radius:3px;opacity:0.7;"></div>
+      </div>
+      <!-- Centered chat column -->
+      <div style="flex:1; display:flex; justify-content:center;">
+        <div style="width:65%; display:flex; flex-direction:column; gap:4px;">
+          <div style="height:22px; background:#1a2744; border-radius:10px; width:65%; align-self:flex-start;"></div>
+          <div style="height:22px; background:#2563eb; border-radius:10px; width:50%; align-self:flex-end;"></div>
+          <div style="height:36px; background:#1a2744; border-radius:10px; width:75%; align-self:flex-start;"></div>
+          <div style="margin-top:auto; height:18px; background:#1a2744; border-radius:5px; display:flex; align-items:center; padding:0 6px;">
+            <div style="height:5px;background:#334155;border-radius:3px;flex:1;"></div>
+            <div style="width:12px;height:12px;background:#2563eb;border-radius:3px;margin-left:4px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Centered Chat (ChatGPT-style)</h3>
+      <p>Full-width nav bar, centered chat column with max-width. Clean and focused. Sources appear inline below each answer. Most familiar UX.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="split-panel" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0f1729; padding:10px; height:160px; display:flex; gap:6px;">
+      <!-- Chat left -->
+      <div style="flex:1; background:#0f1729; border-radius:6px; display:flex; flex-direction:column; gap:4px; padding:4px;">
+        <div style="height:22px; background:#1a2744; border-radius:10px; width:70%;"></div>
+        <div style="height:22px; background:#2563eb; border-radius:10px; width:55%; align-self:flex-end;"></div>
+        <div style="height:32px; background:#1a2744; border-radius:10px; width:75%;"></div>
+        <div style="margin-top:auto; height:16px; background:#1a2744; border-radius:5px;"></div>
+      </div>
+      <!-- Divider -->
+      <div style="width:2px; background:#1e3a6e; border-radius:2px;"></div>
+      <!-- Sources right -->
+      <div style="width:38%; background:#1a2744; border-radius:6px; padding:6px; display:flex; flex-direction:column; gap:4px;">
+        <div style="height:8px; background:#2563eb; border-radius:3px; width:50%; opacity:0.8;"></div>
+        <div style="height:28px; background:#0f2142; border-radius:5px; padding:4px; display:flex; flex-direction:column; gap:2px;">
+          <div style="height:5px;background:#38bdf8;border-radius:2px;width:80%;opacity:0.7;"></div>
+          <div style="height:5px;background:#475569;border-radius:2px;width:90%;"></div>
+        </div>
+        <div style="height:28px; background:#0f2142; border-radius:5px; padding:4px; display:flex; flex-direction:column; gap:2px;">
+          <div style="height:5px;background:#38bdf8;border-radius:2px;width:60%;opacity:0.7;"></div>
+          <div style="height:5px;background:#475569;border-radius:2px;width:85%;"></div>
+        </div>
+        <div style="height:10px; background:#10b981; border-radius:3px; width:70%; margin-top:auto; opacity:0.7;"></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Split Panel (Chat + Sources)</h3>
+      <p>Left: chat. Right: live source panel showing retrieved document chunks with confidence score. Best for RAG — makes the "retrieval" visible and trustworthy.</p>
+    </div>
+  </div>
+
+</div>

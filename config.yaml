@@ -1,0 +1,57 @@
+# config.yaml
+# RAG Chatbot Configuration
+
+embeddings:
+  backend: "local"  # Options: "local", "openai"
+  model: "all-MiniLM-L6-v2"
+  # Alternative models:
+  # - all-mpnet-base-v2 (larger, higher quality: 768-dim)
+  # - sentence-transformers/all-distilroberta-v1 (faster, lighter)
+  batch_size: 32
+
+llm:
+  backend: "huggingface"
+  model: "HuggingFaceTB/SmolLM2-135M-Instruct"
+  temperature: 0.7
+  max_tokens: 300
+  top_p: 0.9
+
+chunking:
+  chunk_size: 800  # Approximate characters per chunk (~200 tokens)
+  chunk_overlap: 120  # Overlap between chunks (preserve context)
+  separators:  # Recursion order for splitting
+    - "\n\n"
+    - "\n"
+    - " "
+    - ""
+
+retrieval:
+  top_k: 5  # Number of chunks to retrieve per query
+  confidence_threshold: 0.35  # Below this = low confidence warning
+
+index:
+  type: "faiss"  # FAISS index type
+  metric: "L2"  # Distance metric (L2 = Euclidean)
+  index_dir: "./index"
+  
+storage:
+  use_sqlite: true  # Store metadata in SQLite
+  metadata_db: "./index/metadata.db"
+
+directories:
+  data: "./data"
+  index: "./index"
+  logs: "./logs"
+
+# OpenAI configuration (if using openai backend)
+openai:
+  api_key: ${OPENAI_API_KEY}  # Read from environment
+  embedding_model: "text-embedding-3-small"
+  chat_model: "gpt-3.5-turbo"
+  # Cost: ~$0.50 per 1M embedding tokens, ~$0.50/$1.50 per 1M chat tokens
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./logs/rag.log"

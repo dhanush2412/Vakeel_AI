@@ -1,0 +1,44 @@
+<h2>How should we structure the frontend code?</h2>
+<p class="subtitle">All three deliver the same UI — the difference is maintainability vs simplicity</p>
+
+<div class="options">
+
+  <div class="option" data-choice="single-file" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Single index.html (everything inline)</h3>
+      <p>All HTML, CSS, and JS in one file. Dead simple to share and deploy — just drop it in the repo. Gets large (~800–1000 lines) but works perfectly for Vercel static deploy.</p>
+      <div class="pros-cons" style="margin-top:8px;">
+        <div class="pros"><h4>Pros</h4><ul><li>One file to hand off</li><li>Zero config needed</li><li>Instant Vercel deploy</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Hard to read at 1000+ lines</li><li>CSS/JS mixed with markup</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="three-files" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>3 files: index.html + style.css + app.js <span style="color:#10b981;font-size:0.8em;">★ Recommended</span></h3>
+      <p>Standard separation of concerns. FastAPI serves the static folder. Each file stays focused: markup, styles, logic. Clean and readable. Deploys to Vercel as a static site with zero config.</p>
+      <div class="pros-cons" style="margin-top:8px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Each file is readable</li><li>Easy to debug CSS separately</li><li>Industry-standard structure</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>3 files instead of 1</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="cdn-libs" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>3 files + CDN libraries (GSAP for animations)</h3>
+      <p>Same as B but pulls in GSAP (animation library) and optionally Marked.js (Markdown rendering) via CDN. Best-in-class animations with minimal effort. Requires internet at load time.</p>
+      <div class="pros-cons" style="margin-top:8px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Silky smooth animations</li><li>Markdown rendering in answers</li><li>Less custom animation code</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>CDN dependency</li><li>Slightly larger page load</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p style="margin-top:20px;color:#64748b;font-size:0.85em;">My recommendation: <strong>C</strong> — for "dynamic & impressive" animations, GSAP + Marked.js from CDN gives professional results with far less hand-written animation code. Vercel deploys it perfectly.</p>
