@@ -10,7 +10,9 @@ const state = {
   isLoading:      false,
   uploadedDocs:   [],     // [{name, chunks, docId}]
   backendOnline:  false,
+  isUploading:    false,  // prevents concurrent upload glitches
   lastQuery:      '',     // for retry
+  sessionId:      0,      // increments on clearChat to discard stale responses
 };
 
 // ── DOM CACHE ────────────────────────────────────────────
@@ -159,7 +161,7 @@ function renderSourceChips(msgId, sources) {
     chip.className = 'source-chip';
     chip.innerHTML = `
       <div class="chip-dot"></div>
-      <span>${escapeHtml(src.file)} · p.${src.page}</span>
+      <span>${escapeHtml(src.file)} · p.${Number(src.page)}</span>
       <span class="chip-score">${Number(src.score).toFixed(2)}</span>`;
 
     chip.addEventListener('click', () => {
@@ -172,9 +174,9 @@ function renderSourceChips(msgId, sources) {
         chip.classList.add('active');
         snippet.innerHTML = `
           <div class="snippet-header">
-            ${escapeHtml(src.file)} &mdash; Page ${src.page} &mdash; Score ${Number(src.score).toFixed(3)}
+            ${escapeHtml(src.file)} &mdash; Page ${Number(src.page)} &mdash; Score ${Number(src.score).toFixed(3)}
           </div>
-          ${escapeHtml(src.text_snippet)}`;
+          ${escapeHtml(src.text_snippet || 'No preview available.')}`;
         snippet.classList.add('visible');
       }
     });
@@ -199,7 +201,14 @@ function appendErrorMessage(text, onRetry) {
       <button class="btn-retry" id="${retryId}">Retry</button>
     </div>`;
   dom.chatArea.appendChild(div);
-  document.getElementById(retryId)?.addEventListener('click', onRetry);
+  const retryBtn = document.getElementById(retryId);
+  if (retryBtn) {
+    retryBtn.addEventListener('click', () => {
+      retryBtn.disabled = true;
+      retryBtn.textContent = 'Retrying…';
+      onRetry();
+    });
+  }
   scrollToBottom();
 }
 
@@ -209,6 +218,7 @@ async function handleSubmit() {
   if (!text || state.isLoading) return;
 
   state.lastQuery = text;
+  const sessionSnapshot = state.sessionId;
   dom.chatInput.value = '';
   setLoading(true);
 
@@ -228,6 +238,8 @@ async function handleSubmit() {
 
     removeTypingIndicator();
 
+    if (state.sessionId !== sessionSnapshot) return; // chat was cleared
+
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
       throw new Error(err.detail ?? `HTTP ${res.status}`);
@@ -240,6 +252,7 @@ async function handleSubmit() {
 
   } catch (err) {
     removeTypingIndicator();
+    if (state.sessionId !== sessionSnapshot) return; // chat was cleared
     const query = state.lastQuery;
     appendErrorMessage(err.message, () => {
       dom.chatInput.value = query;
@@ -289,6 +302,7 @@ function initUpload() {
 }
 
 async function handleFileUpload(file) {
+  if (state.isUploading) return;
   const ext = '.' + file.name.split('.').pop().toLowerCase();
   if (!['.pdf', '.pptx'].includes(ext)) {
     addUploadChip(`${file.name} — unsupported format (PDF or PPTX only)`, 'error');
@@ -296,12 +310,14 @@ async function handleFileUpload(file) {
   }
 
   showUploadProgress(file.name);
+  state.isUploading = true;
   const formData = new FormData();
   formData.append('file', file);
 
   try {
     const res = await fetch(`${BACKEND_URL}/upload`, { method: 'POST', body: formData });
     hideUploadProgress();
+    state.isUploading = false;
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: 'Upload failed' }));
       throw new Error(err.detail ?? `HTTP ${res.status}`);
@@ -311,6 +327,7 @@ async function handleFileUpload(file) {
     addUploadChip(`${file.name} · ${data.chunks_created} chunks indexed`, 'success');
   } catch (err) {
     hideUploadProgress();
+    state.isUploading = false;
     addUploadChip(`${file.name} — ${err.message}`, 'error');
   }
 }
@@ -338,6 +355,7 @@ function addUploadChip(text, type) {
 function clearChat() {
   state.chatHistory = [];
   state.lastQuery   = '';
+  state.sessionId  += 1;   // discard any in-flight response
   // Remove all children of chatArea except the session label
   Array.from(dom.chatArea.children).forEach(child => {
     if (child.id !== 'session-label') child.remove();
