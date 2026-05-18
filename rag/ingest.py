@@ -188,13 +188,19 @@ class DocumentIngester:
         self.chunk_overlap = chunk_overlap
         self.extractor = DocumentExtractor()
     
-    def ingest_file(self, file_path: str) -> List[Dict]:
+    def ingest_file(self, file_path: str, display_name: str = None) -> List[Dict]:
         """
         Ingest a single PDF or PPTX file.
+
+        Args:
+            file_path: actual path on disk (may be a tmp path)
+            display_name: human-readable filename to use in metadata
+                          (defaults to the path's basename)
+
         Returns: list of chunks with metadata
         """
         file_path = Path(file_path)
-        file_name = file_path.name
+        file_name = display_name or file_path.name
         
         all_chunks = []
         

@@ -23,6 +23,10 @@
         <div class="health-dot" id="health-dot"></div>
         <span id="health-text">Checking…</span>
       </div>
+      <button class="btn-new-chat" id="btn-draft" title="Draft a legal document">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        Draft Document
+      </button>
       <button class="btn-new-chat" id="btn-new-chat">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
         New Chat
@@ -67,15 +71,44 @@
   <!-- ── INPUT BAR (fixed bottom) ── -->
   <div class="input-bar-wrap">
     <div class="input-bar">
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="mode-lawyer">Lawyer Mode</button>
+        <button class="mode-btn" id="mode-quick">Quick Q&amp;A</button>
+      </div>
       <input
         type="text"
         id="chat-input"
         placeholder="Ask a question about your documents…"
         autocomplete="off"
       />
+      <button class="btn-mic" id="btn-mic" title="Speak (voice input)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+      </button>
       <button class="btn-send" id="btn-send" title="Send (Enter)">
         <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
       </button>
+    </div>
+  </div>
+
+  <!-- ── DRAFT DOCUMENT MODAL ── -->
+  <div class="modal-overlay" id="draft-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Draft Legal Document</h3>
+        <button class="modal-close" id="draft-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="draft-type-tabs">
+          <button class="draft-tab active" data-type="fir">FIR</button>
+          <button class="draft-tab" data-type="petition">Petition</button>
+          <button class="draft-tab" data-type="notice">Legal Notice</button>
+        </div>
+        <div class="draft-fields" id="draft-fields"></div>
+        <div class="draft-actions">
+          <button class="btn-draft-generate" id="btn-draft-generate">Generate Document</button>
+        </div>
+        <div class="draft-output" id="draft-output"></div>
+      </div>
     </div>
   </div>
 

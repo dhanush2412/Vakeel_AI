@@ -21,7 +21,7 @@ CRITICAL RULES:
 """
 
 
-def compose_rag_prompt(query: str, retrieved_chunks: List[Dict], max_context_length: int = 3000) -> str:
+def compose_rag_prompt(query: str, retrieved_chunks: List[Dict], max_context_length: int = 8000) -> str:
     """
     Compose RAG prompt with query and context.
     
@@ -44,7 +44,7 @@ def compose_rag_prompt(query: str, retrieved_chunks: List[Dict], max_context_len
         
         # Format as "Passage N: [from FILE, page/slide X]"
         header = f"\n[Passage {i} - from {file}, page/slide {page}]"
-        content = text[:500] + ("..." if len(text) > 500 else "")
+        content = text[:1500] + ("..." if len(text) > 1500 else "")
         
         passage = header + "\n" + content
         

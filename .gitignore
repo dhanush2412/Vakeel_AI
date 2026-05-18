@@ -1,0 +1,36 @@
+# Secrets — NEVER commit these
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.venv/
+venv/
+env/
+.python-version
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Large user-uploaded PDFs/PPTX (keep small index files so demo works out-of-the-box)
+data/*.pdf
+data/*.pptx
+!data/.gitkeep
+
+# Temp files
+tmp*.pdf
+tmp*.pptx
+/tmp/
+*.log
+
+# HuggingFace / model caches
+.cache/
+~/.cache/huggingface/

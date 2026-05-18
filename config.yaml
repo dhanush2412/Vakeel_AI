@@ -10,15 +10,16 @@ embeddings:
   batch_size: 32
 
 llm:
-  backend: "huggingface"
+  # Switch to "huggingface" after SmolLM2 download completes, or keep "extractive" for offline use
+  backend: "extractive"
   model: "HuggingFaceTB/SmolLM2-135M-Instruct"
   temperature: 0.7
   max_tokens: 300
   top_p: 0.9
 
 chunking:
-  chunk_size: 800  # Approximate characters per chunk (~200 tokens)
-  chunk_overlap: 120  # Overlap between chunks (preserve context)
+  chunk_size: 2000  # Legal docs need larger chunks — sections span 1000-4000 chars
+  chunk_overlap: 300  # More overlap to avoid cutting across section boundaries
   separators:  # Recursion order for splitting
     - "\n\n"
     - "\n"
@@ -26,7 +27,7 @@ chunking:
     - ""
 
 retrieval:
-  top_k: 5  # Number of chunks to retrieve per query
+  top_k: 8  # Retrieve more chunks so definition sections aren't missed
   confidence_threshold: 0.35  # Below this = low confidence warning
 
 index:

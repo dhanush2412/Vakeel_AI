@@ -144,6 +144,32 @@ class FAISSIndexer:
         
         return results
     
+    def keyword_search(self, keywords: List[str], top_k: int = 5) -> List[Tuple[Dict, float, str]]:
+        """
+        SQLite keyword search (LIKE).  Used as fallback alongside vector search.
+
+        Args:
+            keywords: list of strings to match (OR logic)
+            top_k: max results
+
+        Returns:
+            list of (metadata_dict, score, chunk_text) — score fixed at 0.45 (keyword hit)
+        """
+        if not keywords:
+            return []
+        conditions = " OR ".join(["chunk_text LIKE ?" for _ in keywords])
+        params = [f"%{kw}%" for kw in keywords] + [top_k]
+        results = []
+        with sqlite3.connect(self.metadata_db) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                f"SELECT * FROM chunks WHERE ({conditions}) LIMIT ?", params
+            ).fetchall()
+            for row in rows:
+                metadata = json.loads(row["metadata"])
+                results.append((metadata, 0.45, row["chunk_text"]))
+        return results
+
     def get_stats(self) -> Dict:
         """Get index statistics."""
         if self.index is None:
